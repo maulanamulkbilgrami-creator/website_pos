@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struk Pesanan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+    <main class="max-w-xl mx-auto px-4 mt-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+            <h1 class="text-lg font-bold text-center mb-2">STRUK PESANAN</h1>
+            <div class="text-sm text-gray-600 mb-4">
+                <div>Nama: <strong>{{ order.nama }}</strong></div>
+                <div>Meja: <strong>{{ order.meja }}</strong></div>
+                {% if order.catatan %}<div>Catatan: <em>{{ order.catatan }}</em></div>{% endif %}
+            </div>
+
+            <div class="divide-y divide-gray-100">
+                {% for id, item in order['items'].items() %}
+                <div class="py-2 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold">{{ item.nama }}</div>
+                        <div class="text-xs text-gray-400">Rp {{ "{:,.0f}".format(item.harga).replace(',', '.') }} x {{ item.quantity }}</div>
+                    </div>
+                    <div class="font-bold">Rp {{ "{:,.0f}".format(item.harga * item.quantity).replace(',', '.') }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-4 flex justify-between items-center font-bold text-lg">
+                <div>Total</div>
+                <div>Rp {{ "{:,.0f}".format(order.total).replace(',', '.') }}</div>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <button id="clear-btn" class="flex-1 bg-red-600 text-white py-3 rounded-xl font-bold">Selesai & Kosongkan</button>
+                <a href="/checkout" class="flex-1 text-center bg-gray-100 py-3 rounded-xl font-bold text-gray-700">Kembali</a>
+            </div>
+
+            <p class="text-xs text-gray-400 text-center mt-3">Jika pesanan batal, gunakan tombol hapus di halaman checkout untuk menghapus item manual.</p>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById('clear-btn').addEventListener('click', async () => {
+            if (!confirm('Kosongkan keranjang dan kembali ke menu utama?')) return;
+            await fetch('/api/cart/clear', { method: 'POST' });
+            window.location.href = '/';
+        });
+    </script>
+</body>
+</html>

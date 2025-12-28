@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mie Gacoan - Menu Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Sembunyikan scrollbar untuk navigasi kategori */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Animasi halus saat scroll ke ID */
+        html { scroll-behavior: smooth; }
+
+        /* Optimasi untuk layar sentuh */
+        .touch-action-none { touch-action: manipulation; }
+        
+        /* Highlight kategori saat aktif (bisa dikembangkan dengan JS) */
+        .category-item.active {
+            color: #ef4444;
+            border-bottom: 3px solid #ef4444;
+            font-weight: 700;
+        }
+
+        /* Menghindari teks terpilih saat double tap tombol */
+        button { user-select: none; -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="bg-gray-50 pb-28 text-gray-900 font-sans">
+
+    <!-- Header Mobile-First -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-fire text-white text-sm"></i>
+                </div>
+                <h1 class="text-xl font-black text-red-600 tracking-tighter uppercase">Gacoan</h1>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button class="text-gray-500 hover:text-red-600 transition">
+                    <i class="fas fa-search text-lg"></i>
+                </button>
+                <div class="relative">
+                    <a href="/checkout" class="w-10 h-10 bg-red-50 text-red-600 rounded-full flex items-center justify-center transition active:scale-90">
+                        <i class="fas fa-shopping-bag text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center hidden border-2 border-white">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Kategori yang Bisa Di-geser (Horizontal Scroll) -->
+        <nav class="bg-white border-b overflow-x-auto no-scrollbar scroll-smooth">
+            <div class="flex px-4 max-w-4xl mx-auto gap-6">
+                {% for kategori in menu.keys() %}
+                <a href="#{{ kategori }}" class="category-item py-3 whitespace-nowrap text-sm font-medium text-gray-500 transition-all border-b-3 border-transparent">
+                    {{ kategori }}
+                </a>
+                {% endfor %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Menu List -->
+    <main class="max-w-4xl mx-auto px-4 mt-4 space-y-8">
+        {% for kategori, items in menu.items() %}
+        <section id="{{ kategori }}" class="scroll-mt-32">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-800 uppercase tracking-wide">{{ kategori }}</h2>
+                <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">{{ items|length }} Menu</span>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {% for item in items %}
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden flex border border-gray-100 active:bg-gray-50 transition-colors touch-action-none">
+                    <!-- Image Box - Fixed Ratio for Mobile -->
+                    <div class="w-28 h-28 sm:w-32 sm:h-32 bg-gray-100 flex-shrink-0">
+                            <img src="/static/image/{{ item.img }}" alt="{{ item.nama }}" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='/static/image/placeholder.svg'">
+                    </div>
+                    
+                    <!-- Content Area -->
+                    <div class="p-3 flex flex-col justify-between flex-grow min-w-0">
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-sm sm:text-base text-gray-800 truncate">{{ item.nama }}</h3>
+                            <p class="text-[11px] sm:text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+                                {{ item.deskripsi }}
+                            </p>
+                        </div>
+                        
+                        <div class="flex justify-between items-end mt-2">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-gray-400 line-through">Rp {{ "{:,.0f}".format(item.harga * 1.2).replace(',', '.') }}</span>
+                                <span class="text-red-600 font-extrabold text-sm sm:text-base">Rp {{ "{:,.0f}".format(item.harga).replace(',', '.') }}</span>
+                            </div>
+                            
+                            <button onclick="addToCart('{{ item.id }}')" 
+                                    class="bg-red-600 text-white h-8 w-8 sm:h-9 sm:w-24 rounded-full sm:rounded-lg flex items-center justify-center hover:bg-red-700 active:scale-90 transition-all shadow-md shadow-red-200">
+                                <span class="hidden sm:inline text-xs font-bold">Tambah</span>
+                                <i class="fas fa-plus sm:hidden text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+    </main>
+
+    <!-- Floating UI - Bottom Android Style -->
+    <div id="floating-cart" class="fixed bottom-4 left-0 right-0 z-50 px-4 hidden">
+        <div class="max-w-md mx-auto">
+            <a href="/checkout" class="bg-gray-900 text-white rounded-2xl shadow-2xl flex items-center justify-between p-4 transform transition-all active:scale-95">
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <i class="fas fa-shopping-basket text-xl text-red-500"></i>
+                        <span id="footer-count-badge" class="absolute -top-2 -right-2 bg-white text-gray-900 text-[10px] font-black rounded-full h-4 w-4 flex items-center justify-center">0</span>
+                    </div>
+                    <div>
+                        <p id="footer-count-text" class="text-[10px] uppercase font-bold text-gray-400 tracking-widest">Item Terpilih</p>
+                        <p class="text-sm font-bold">Lanjutkan Pemesanan</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="footer-total" class="font-black text-red-500"></span>
+                    <i class="fas fa-chevron-right text-xs opacity-50"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-gray-800 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 transition-opacity pointer-events-none">
+        Ditambahkan ke keranjang
+    </div>
+
+    <script>
+        // State sederhana untuk menghitung total harga di client-side (opsional/pendamping server)
+        let cartTotal = 0;
+
+        async function addToCart(productId) {
+            try {
+                // Haptic feedback sederhana untuk Android (jika didukung browser)
+                if (window.navigator && window.navigator.vibrate) {
+                    window.navigator.vibrate(50);
+                }
+
+                const response = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: productId })
+                });
+                
+                const result = await response.json();
+                if (result.status === 'success') {
+                    showToast();
+                    updateCartUI(result.cart_count);
+                }
+            } catch (error) {
+                console.error("Gagal menambah ke keranjang:", error);
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        function updateCartUI(count) {
+            const badge = document.getElementById('cart-badge');
+            const floatingCart = document.getElementById('floating-cart');
+            const footerBadge = document.getElementById('footer-count-badge');
+            const footerText = document.getElementById('footer-count-text');
+
+            if (count > 0) {
+                // Update badge di header
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+                
+                // Update floating UI di bawah
+                floatingCart.classList.remove('hidden');
+                footerBadge.innerText = count;
+                footerText.innerText = `${count} Item terpilih`;
+                
+                // Animasi kecil saat update
+                floatingCart.classList.add('animate-bounce-short');
+                setTimeout(() => floatingCart.classList.remove('animate-bounce-short'), 500);
+            }
+        }
+
+        // Script untuk handle active state pada navigasi kategori saat scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.category-item');
+            
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href').includes(current)) {
+                    item.classList.add('active');
+                    // Auto scroll menu kategori agar tetap terlihat
+                    item.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
+        });
+    </script>
+
+    <style>
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-short {
+            animation: bounce-short 0.3s ease-in-out;
+        }
+    </style>
+</body>
+</html>

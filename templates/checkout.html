@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Checkout - Mie Gacoan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans pb-10">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="/" class="text-gray-600 hover:text-red-600 transition p-1">
+                <i class="fas fa-arrow-left text-lg"></i>
+            </a>
+            <h1 class="text-lg font-bold">Ringkasan Pesanan</h1>
+        </div>
+    </header>
+
+    <main class="max-w-xl mx-auto px-4 mt-6">
+        
+        <!-- Daftar Item di Keranjang -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+            <div class="p-4 border-b bg-gray-50/50">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500">Item Anda</h2>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {% if cart %}
+                    {% for id, item in cart.items() %}
+                    <div class="p-4 flex justify-between items-center item-row" data-id="{{ id }}" data-qty="{{ item.quantity }}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center font-bold text-sm">
+                                <span class="item-qty">{{ item.quantity }}</span>x
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-gray-800">{{ item.nama }}</h3>
+                                <p class="text-xs text-gray-400">Rp {{ "{:,.0f}".format(item.harga).replace(',', '.') }} / porsi</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold text-sm mr-2">Rp {{ "{:,.0f}".format(item.harga * item.quantity).replace(',', '.') }}</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="decrease-btn bg-gray-100 px-2 py-1 rounded-lg text-sm" title="Kurangi 1">-</button>
+                                <button type="button" class="increase-btn bg-gray-100 px-2 py-1 rounded-lg text-sm" title="Tambah 1">+</button>
+                                <button type="button" class="remove-btn bg-red-600 text-white px-2 py-1 rounded-lg text-sm" title="Hapus" aria-label="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-10 text-center">
+                        <i class="fas fa-shopping-basket text-4xl text-gray-200 mb-3"></i>
+                        <p class="text-gray-500 text-sm">Keranjang Anda kosong</p>
+                        <a href="/" class="text-red-600 font-bold text-sm mt-2 inline-block">Mulai Belanja</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Total Harga -->
+            <div class="p-4 bg-red-50 flex justify-between items-center">
+                <span class="font-bold text-gray-700">Total Pembayaran</span>
+                <span class="text-xl font-black text-red-600">Rp {{ "{:,.0f}".format(total).replace(',', '.') }}</span>
+            </div>
+        </section>
+
+        <!-- Form Data Pelanggan -->
+        {% if cart %}
+        <section>
+            <form action="/checkout" method="POST" class="space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">Informasi Pelanggan</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Nama Lengkap</label>
+                            <input type="text" name="nama" required placeholder="Contoh: Budi Santoso"
+                                   class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-500 transition">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Nomor Meja</label>
+                            <input type="number" name="meja" required placeholder="Masukkan nomor meja"
+                                   class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Catatan (Opsional)</label>
+                            <textarea name="catatan" rows="2" placeholder="Contoh: Mie jangan terlalu lembek"
+                                      class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-500 transition"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <button type="submit" 
+                        class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-red-200 active:scale-[0.98] transition-transform flex items-center justify-center gap-3 mt-6">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                    Pesan Sekarang 
+                </button>
+            </form>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="max-w-xl mx-auto px-4 mt-8 text-center">
+        <!-- <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Mie Gacoan Digital Menu</p> -->
+    </footer>
+
+        <script>
+            async function callApi(path, body) {
+                const res = await fetch(path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                return res.json();
+            }
+
+            document.querySelectorAll('.decrease-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const row = e.target.closest('.item-row');
+                    const id = row.dataset.id;
+                    await callApi('/api/cart/remove', { id: id, remove_all: false });
+                    location.reload();
+                });
+            });
+
+            document.querySelectorAll('.increase-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const row = e.target.closest('.item-row');
+                    const id = row.dataset.id;
+                    await callApi('/api/cart/add', { id: id });
+                    location.reload();
+                });
+            });
+
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const row = e.target.closest('.item-row');
+                    const id = row.dataset.id;
+                    if (!confirm('Hapus item ini dari pesanan?')) return;
+                    await callApi('/api/cart/remove', { id: id, remove_all: true });
+                    location.reload();
+                });
+            });
+        </script>
+
+</body>
+</html>
